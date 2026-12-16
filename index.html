@@ -1,11 +1,11 @@
 <!DOCTYPE html>
 <html lang="es">
 <head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <link rel="manifest" href="manifest.json" />
   <link rel="icon" type="image/png" href="icon.png" />
   <link rel="apple-touch-icon" href="icon.png" />
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <meta name="theme-color" content="#0f172a" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
@@ -448,7 +448,7 @@
         <span class="symbol">Bs</span>
         <input type="text" inputmode="decimal" class="amount-input" id="input-ves" placeholder="0,00" />
       </div>
-      <div class="sub-info" id="info-ves">Ahorro pagando en Bs a BCV vs USDT: $0,00</div>
+      <div class="sub-info" id="info-ves">Diferencia BCV vs USDT: $0,00</div>
     </section>
 
     <!-- BOTONES DE SUMA RÁPIDA -->
@@ -716,10 +716,14 @@
       }
     }
 
+    // Registro del Service Worker para funcionamiento offline
+    if ('serviceWorker' in navigator) {
+      window.addEventListener('load', () => {
+        navigator.serviceWorker.register('./sw.js').catch(() => {});
+      });
+    }
+
     // Inicialización
     setActive('bcv');
     loadRatesLocal();
-    fetchRates();
-  </script>
-</body>
-</html>
+   
