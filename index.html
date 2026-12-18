@@ -20,6 +20,7 @@
       --text: #f8fafc;
       --muted: #94a3b8;
       --bcv: #38bdf8;
+      --eur: #a78bfa;
       --usdt: #34d399;
       --ves: #fbbf24;
       --danger: #f87171;
@@ -47,7 +48,7 @@
       max-width: 440px;
       display: flex;
       flex-direction: column;
-      gap: 12px;
+      gap: 10px;
     }
 
     header {
@@ -107,26 +108,27 @@
       background: var(--card);
       border: 1px solid var(--border);
       border-radius: 16px;
-      padding: 12px;
+      padding: 10px;
       display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 10px;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
     }
 
     .rate-item {
       background: var(--bg);
       border: 1px solid var(--border);
       border-radius: 12px;
-      padding: 8px 10px;
+      padding: 7px 8px;
     }
 
     .rate-item label {
       display: flex;
       justify-content: space-between;
-      font-size: 0.72rem;
-      font-weight: 600;
+      font-size: 0.68rem;
+      font-weight: 700;
       color: var(--muted);
-      margin-bottom: 4px;
+      margin-bottom: 3px;
+      gap: 4px;
     }
 
     .rate-item input {
@@ -134,20 +136,22 @@
       background: transparent;
       border: none;
       color: var(--text);
-      font-size: 1.05rem;
+      font-size: 0.95rem;
       font-weight: 700;
       outline: none;
     }
 
     .gap-bar {
-      grid-column: span 2;
+      grid-column: span 3;
       display: flex;
       justify-content: space-between;
       align-items: center;
-      font-size: 0.76rem;
+      font-size: 0.74rem;
       color: var(--muted);
-      padding-top: 2px;
+      padding-top: 4px;
       border-top: 1px solid rgba(255, 255, 255, 0.06);
+      gap: 8px;
+      flex-wrap: wrap;
     }
 
     .gap-badge {
@@ -162,11 +166,12 @@
       background: var(--card);
       border: 1px solid var(--border);
       border-radius: 16px;
-      padding: 12px 14px;
+      padding: 11px 14px;
       transition: border-color 0.15s;
     }
 
     .card.active-bcv { border-color: var(--bcv); }
+    .card.active-eur { border-color: var(--eur); }
     .card.active-usdt { border-color: var(--usdt); }
     .card.active-ves { border-color: var(--ves); }
 
@@ -174,11 +179,11 @@
       display: flex;
       justify-content: space-between;
       align-items: center;
-      margin-bottom: 6px;
+      margin-bottom: 4px;
     }
 
     .currency-tag {
-      font-size: 0.78rem;
+      font-size: 0.76rem;
       font-weight: 700;
       letter-spacing: 0.03em;
       display: flex;
@@ -187,6 +192,7 @@
     }
 
     .tag-bcv { color: var(--bcv); }
+    .tag-eur { color: var(--eur); }
     .tag-usdt { color: var(--usdt); }
     .tag-ves { color: var(--ves); }
 
@@ -228,7 +234,7 @@
       background: transparent;
       border: none;
       color: var(--text);
-      font-size: 1.75rem;
+      font-size: 1.6rem;
       font-weight: 800;
       outline: none;
       letter-spacing: -0.02em;
@@ -239,9 +245,9 @@
     }
 
     .sub-info {
-      font-size: 0.74rem;
+      font-size: 0.73rem;
       color: var(--muted);
-      margin-top: 4px;
+      margin-top: 3px;
       min-height: 16px;
     }
 
@@ -308,8 +314,8 @@
       gap: 6px;
     }
 
-    .adder-row select,
     .adder-row input {
+      flex: 1;
       background: var(--bg);
       border: 1px solid var(--border);
       color: var(--text);
@@ -317,10 +323,6 @@
       border-radius: 10px;
       font-size: 0.9rem;
       outline: none;
-    }
-
-    .adder-row input {
-      flex: 1;
     }
 
     .adder-row button {
@@ -388,20 +390,27 @@
     <section class="rates-box">
       <div class="rate-item">
         <label>
-          <span style="color: var(--bcv);">TASA BCV</span>
+          <span style="color: var(--bcv);">BCV $</span>
           <span>Bs/$</span>
         </label>
         <input type="text" inputmode="decimal" id="rateBcv" value="939,76" />
       </div>
       <div class="rate-item">
         <label>
-          <span style="color: var(--usdt);">TASA USDT</span>
-          <span>Bs/USDT</span>
+          <span style="color: var(--eur);">EURO BCV</span>
+          <span>Bs/€</span>
+        </label>
+        <input type="text" inputmode="decimal" id="rateEur" value="1.020,00" />
+      </div>
+      <div class="rate-item">
+        <label>
+          <span style="color: var(--usdt);">USDT</span>
+          <span>Bs/₮</span>
         </label>
         <input type="text" inputmode="decimal" id="rateUsdt" value="1.048,00" />
       </div>
       <div class="gap-bar">
-        <span>Brecha cambiaria (USDT vs BCV)</span>
+        <span id="eurCrossInfo">1 EUR = 0,00 USD BCV</span>
         <span class="gap-badge" id="gapBadge">0,00%</span>
       </div>
     </section>
@@ -419,6 +428,21 @@
         <input type="text" inputmode="decimal" class="amount-input" id="input-bcv" placeholder="0,00" />
       </div>
       <div class="sub-info" id="info-bcv">1 USD BCV = 0,00 USDT</div>
+    </section>
+
+    <!-- EURO BCV -->
+    <section class="card" id="card-eur">
+      <div class="card-header">
+        <span class="currency-tag tag-eur">● EURO BCV (EUR)</span>
+        <div class="card-actions">
+          <button class="mini-btn" onclick="copyValue('eur')">Copiar</button>
+        </div>
+      </div>
+      <div class="input-row">
+        <span class="symbol">€</span>
+        <input type="text" inputmode="decimal" class="amount-input" id="input-eur" placeholder="0,00" />
+      </div>
+      <div class="sub-info" id="info-eur">1 EUR BCV = 0,00 USDT</div>
     </section>
 
     <!-- DÓLAR USDT -->
@@ -486,14 +510,16 @@
     let adderItems = [];
 
     const rateBcvEl = document.getElementById('rateBcv');
+    const rateEurEl = document.getElementById('rateEur');
     const rateUsdtEl = document.getElementById('rateUsdt');
+
     const inputs = {
       bcv: document.getElementById('input-bcv'),
+      eur: document.getElementById('input-eur'),
       usdt: document.getElementById('input-usdt'),
       ves: document.getElementById('input-ves')
     };
 
-    // Parsear número en formato venezolano (1.234,56 -> 1234.56) o punto decimal
     function parseVE(str) {
       if (!str) return 0;
       let clean = str.toString().trim().replace(/\s/g, '');
@@ -506,7 +532,6 @@
       return isNaN(num) ? 0 : num;
     }
 
-    // Formatear número a estilo venezolano (1234.56 -> 1.234,56)
     function formatVE(num) {
       if (!num || isNaN(num)) return '';
       return num.toLocaleString('es-VE', {
@@ -518,79 +543,88 @@
     function getRates() {
       return {
         bcv: parseVE(rateBcvEl.value),
+        eur: parseVE(rateEurEl.value),
         usdt: parseVE(rateUsdtEl.value)
       };
     }
 
     function saveRatesLocal() {
-      const { bcv, usdt } = getRates();
+      const { bcv, eur, usdt } = getRates();
       if (bcv > 0) localStorage.setItem('ve_rate_bcv', bcv);
+      if (eur > 0) localStorage.setItem('ve_rate_eur', eur);
       if (usdt > 0) localStorage.setItem('ve_rate_usdt', usdt);
     }
 
     function loadRatesLocal() {
       const savedBcv = parseFloat(localStorage.getItem('ve_rate_bcv'));
+      const savedEur = parseFloat(localStorage.getItem('ve_rate_eur'));
       const savedUsdt = parseFloat(localStorage.getItem('ve_rate_usdt'));
       if (savedBcv > 0) rateBcvEl.value = formatVE(savedBcv);
+      if (savedEur > 0) rateEurEl.value = formatVE(savedEur);
       if (savedUsdt > 0) rateUsdtEl.value = formatVE(savedUsdt);
       updateGapAndInfos();
     }
 
     function updateGapAndInfos() {
-      const { bcv, usdt } = getRates();
+      const { bcv, eur, usdt } = getRates();
       const gapBadge = document.getElementById('gapBadge');
+      const eurCrossInfo = document.getElementById('eurCrossInfo');
 
       if (bcv > 0 && usdt > 0) {
         const gap = ((usdt - bcv) / bcv) * 100;
-        gapBadge.textContent = `${gap >= 0 ? '+' : ''}${formatVE(gap)}%`;
+        gapBadge.textContent = `Brecha ${gap >= 0 ? '+' : ''}${formatVE(gap)}%`;
+        document.getElementById('info-bcv').textContent = `1 USD BCV = ${formatVE(bcv / usdt)} USDT`;
+        document.getElementById('info-usdt').textContent = `1 USDT = ${formatVE(usdt / bcv)} USD BCV`;
+      }
 
-        const bcvInUsdt = bcv / usdt;
-        const usdtInBcv = usdt / bcv;
-        document.getElementById('info-bcv').textContent = `1 USD BCV = ${formatVE(bcvInUsdt)} USDT`;
-        document.getElementById('info-usdt').textContent = `1 USDT = ${formatVE(usdtInBcv)} USD BCV`;
+      if (eur > 0 && bcv > 0) {
+        eurCrossInfo.textContent = `1 EUR = ${formatVE(eur / bcv)} USD BCV`;
+      }
+      if (eur > 0 && usdt > 0) {
+        document.getElementById('info-eur').textContent = `1 EUR BCV = ${formatVE(eur / usdt)} USDT`;
       }
     }
 
     function setActive(currency) {
       activeCurrency = currency;
-      ['bcv', 'usdt', 'ves'].forEach(c => {
+      ['bcv', 'eur', 'usdt', 'ves'].forEach(c => {
         document.getElementById(`card-${c}`).classList.toggle(`active-${c}`, c === currency);
       });
-      const labels = { bcv: 'Dólar BCV', usdt: 'USDT', ves: 'Bolívares' };
+      const labels = {
+        bcv: 'Dólar BCV',
+        eur: 'Euro BCV',
+        usdt: 'USDT',
+        ves: 'Bolívares'
+      };
       document.getElementById('adderTargetLabel').textContent = labels[currency];
     }
 
     function recalculate(source) {
-      const { bcv, usdt } = getRates();
+      const { bcv, eur, usdt } = getRates();
       updateGapAndInfos();
-      if (bcv <= 0 || usdt <= 0) return;
+      if (bcv <= 0 || eur <= 0 || usdt <= 0) return;
 
       const rawVal = parseVE(inputs[source].value);
       if (rawVal === 0) {
-        ['bcv', 'usdt', 'ves'].forEach(c => {
+        ['bcv', 'eur', 'usdt', 'ves'].forEach(c => {
           if (c !== source) inputs[c].value = '';
         });
         document.getElementById('info-ves').textContent = 'Diferencia BCV vs USDT: $0,00';
         return;
       }
 
-      let valBcv = 0, valUsdt = 0, valVes = 0;
+      let valVes = 0;
+      if (source === 'bcv') valVes = rawVal * bcv;
+      else if (source === 'eur') valVes = rawVal * eur;
+      else if (source === 'usdt') valVes = rawVal * usdt;
+      else if (source === 'ves') valVes = rawVal;
 
-      if (source === 'bcv') {
-        valBcv = rawVal;
-        valVes = valBcv * bcv;
-        valUsdt = valVes / usdt;
-      } else if (source === 'usdt') {
-        valUsdt = rawVal;
-        valVes = valUsdt * usdt;
-        valBcv = valVes / bcv;
-      } else if (source === 'ves') {
-        valVes = rawVal;
-        valBcv = valVes / bcv;
-        valUsdt = valVes / usdt;
-      }
+      const valBcv = valVes / bcv;
+      const valEur = valVes / eur;
+      const valUsdt = valVes / usdt;
 
       if (source !== 'bcv') inputs.bcv.value = formatVE(valBcv);
+      if (source !== 'eur') inputs.eur.value = formatVE(valEur);
       if (source !== 'usdt') inputs.usdt.value = formatVE(valUsdt);
       if (source !== 'ves') inputs.ves.value = formatVE(valVes);
 
@@ -599,8 +633,7 @@
         `Diferencia cambiaria en esta operación: ${formatVE(Math.abs(diffUsd))} USD`;
     }
 
-    // Eventos de entrada en montos
-    ['bcv', 'usdt', 'ves'].forEach(curr => {
+    ['bcv', 'eur', 'usdt', 'ves'].forEach(curr => {
       inputs[curr].addEventListener('focus', () => setActive(curr));
       inputs[curr].addEventListener('input', () => recalculate(curr));
       inputs[curr].addEventListener('blur', () => {
@@ -609,8 +642,7 @@
       });
     });
 
-    // Eventos en tasas manuales
-    [rateBcvEl, rateUsdtEl].forEach(el => {
+    [rateBcvEl, rateEurEl, rateUsdtEl].forEach(el => {
       el.addEventListener('input', () => {
         saveRatesLocal();
         recalculate(activeCurrency);
@@ -623,13 +655,12 @@
 
     function quickAdd(amount) {
       const current = parseVE(inputs[activeCurrency].value);
-      const next = current + amount;
-      inputs[activeCurrency].value = formatVE(next);
+      inputs[activeCurrency].value = formatVE(current + amount);
       recalculate(activeCurrency);
     }
 
     function clearAll() {
-      ['bcv', 'usdt', 'ves'].forEach(c => inputs[c].value = '');
+      ['bcv', 'eur', 'usdt', 'ves'].forEach(c => inputs[c].value = '');
       adderItems = [];
       renderAdderList();
       document.getElementById('info-ves').textContent = 'Diferencia BCV vs USDT: $0,00';
@@ -649,7 +680,6 @@
       setTimeout(() => toast.classList.remove('show'), 1800);
     }
 
-    // Sumadora
     function toggleAdder() {
       document.getElementById('adderPanel').classList.toggle('open');
     }
@@ -673,7 +703,6 @@
         .join('');
     }
 
-    // Consulta automática de tasas con respaldo offline
     async function fetchRates() {
       const dot = document.getElementById('statusDot');
       const statusText = document.getElementById('statusText');
@@ -692,10 +721,14 @@
         const data = await res.json();
 
         const oficial = data.find(d => d.fuente === 'oficial');
+        const euro = data.find(d => d.fuente === 'euro');
         const paralelo = data.find(d => d.fuente === 'paralelo');
 
         if (oficial && oficial.promedio > 0) {
           rateBcvEl.value = formatVE(oficial.promedio);
+        }
+        if (euro && euro.promedio > 0) {
+          rateEurEl.value = formatVE(euro.promedio);
         }
         if (paralelo && paralelo.promedio > 0) {
           rateUsdtEl.value = formatVE(paralelo.promedio);
@@ -716,14 +749,12 @@
       }
     }
 
-    // Registro del Service Worker para funcionamiento offline
     if ('serviceWorker' in navigator) {
       window.addEventListener('load', () => {
         navigator.serviceWorker.register('./sw.js').catch(() => {});
       });
     }
 
-    // Inicialización
     setActive('bcv');
     loadRatesLocal();
     fetchRates();
