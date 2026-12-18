@@ -393,14 +393,14 @@
           <span style="color: var(--bcv);">BCV $</span>
           <span>Bs/$</span>
         </label>
-        <input type="text" inputmode="decimal" id="rateBcv" value="939,76" />
+        <input type="text" inputmode="decimal" id="rateBcv" value="940,77" />
       </div>
       <div class="rate-item">
         <label>
           <span style="color: var(--eur);">EURO BCV</span>
           <span>Bs/€</span>
         </label>
-        <input type="text" inputmode="decimal" id="rateEur" value="1.020,00" />
+        <input type="text" inputmode="decimal" id="rateEur" value="1.005,04" />
       </div>
       <div class="rate-item">
         <label>
@@ -712,34 +712,49 @@
       const timeoutId = setTimeout(() => controller.abort(), 5000);
 
       try {
-        const res = await fetch('https://ve.dolarapi.com/v1/dolares', {
-          signal: controller.signal
-        });
+        const [dolaresRes, eurosRes] = await Promise.allSettled([
+          fetch('https://ve.dolarapi.com/v1/dolares', { signal: controller.signal }),
+          fetch('https://ve.dolarapi.com/v1/euros', { signal: controller.signal })
+        ]);
         clearTimeout(timeoutId);
 
-        if (!res.ok) throw new Error('Error de red');
-        const data = await res.json();
+        let updatedAny = false;
 
-        const oficial = data.find(d => d.fuente === 'oficial');
-        const euro = data.find(d => d.fuente === 'euro');
-        const paralelo = data.find(d => d.fuente === 'paralelo');
+        if (dolaresRes.status === 'fulfilled' && dolaresRes.value.ok) {
+          const dolares = await dolaresRes.value.json();
+          const oficial = dolares.find(d => d.fuente === 'oficial');
+          const paralelo = dolares.find(d => d.fuente === 'paralelo');
 
-        if (oficial && oficial.promedio > 0) {
-          rateBcvEl.value = formatVE(oficial.promedio);
+          if (oficial && oficial.promedio > 0) {
+            rateBcvEl.value = formatVE(oficial.promedio);
+            updatedAny = true;
+          }
+          if (paralelo && paralelo.promedio > 0) {
+            rateUsdtEl.value = formatVE(paralelo.promedio);
+            updatedAny = true;
+          }
         }
-        if (euro && euro.promedio > 0) {
-          rateEurEl.value = formatVE(euro.promedio);
+
+        if (eurosRes.status === 'fulfilled' && eurosRes.value.ok) {
+          const eurosData = await eurosRes.value.json();
+          const euroList = Array.isArray(eurosData) ? eurosData : [eurosData];
+          const euroOficial =
+            euroList.find(e => e.fuente === 'oficial' || e.moneda === 'EUR') || euroList[0];
+
+          if (euroOficial && euroOficial.promedio > 0) {
+            rateEurEl.value = formatVE(euroOficial.promedio);
+            updatedAny = true;
+          }
         }
-        if (paralelo && paralelo.promedio > 0) {
-          rateUsdtEl.value = formatVE(paralelo.promedio);
-        }
+
+        if (!updatedAny) throw new Error('Sin datos de API');
 
         saveRatesLocal();
         recalculate(activeCurrency);
 
         const hora = new Date().toLocaleTimeString('es-VE', { hour: '2-digit', minute: '2-digit' });
         dot.classList.remove('offline');
-        statusText.textContent = `Actualizado hoy ${hora}`;
+        statusText.textContent = `BCV/EUR/USDT actualizados ${hora}`;
       } catch (err) {
         clearTimeout(timeoutId);
         loadRatesLocal();
